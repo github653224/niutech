@@ -4,7 +4,7 @@ description: "手机测评,罗永浩,央视曝光"
 pubDate: 2026-07-01
 tags:
   - "手机测评"
-pinned: true
+category: "公众号文章"
 draft: false
 ---
 

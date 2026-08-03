@@ -4,7 +4,6 @@ description: "把一个 AI 工具做成能给团队用的 SaaS 产品，中间�
 pubDate: 2026-06-10
 tags:
   - "AI产品工程化"
-category: "公众号文章"
 draft: false
 ---
 
