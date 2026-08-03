@@ -60,6 +60,17 @@ if (series) {
   if (seriesCurrentIndex > 0) seriesPrev = seriesPosts[seriesCurrentIndex - 1];
   if (seriesCurrentIndex < seriesPosts.length - 1) seriesNext = seriesPosts[seriesCurrentIndex + 1];
 }
+
+// 相关文章：按标签匹配（取共同标签最多的前 4 篇，排除自己）
+const relatedPosts = allPosts
+  .filter((p) => p.slug !== post.slug && (p.data.tags || []).some((t) => currentTags.has(t)))
+  .map((p) => ({
+    post: p,
+    score: (p.data.tags || []).filter((t) => currentTags.has(t)).length,
+  }))
+  .sort((a, b) => b.score - a.score || b.post.data.pubDate.valueOf() - a.post.data.pubDate.valueOf())
+  .slice(0, 4)
+  .map((x) => x.post);
 const seriesSlug = series || '';
 ---
 
@@ -195,6 +206,21 @@ const seriesSlug = series || '';
         </a>
       ) : <div />}
     </nav>
+
+    <!-- 相关文章（按标签推荐） -->
+    {relatedPosts.length > 0 && (
+      <section class="mt-14">
+        <h2 class="text-lg font-bold mb-4">相关文章</h2>
+        <div class="grid gap-4 sm:grid-cols-2">
+          {relatedPosts.map((rp) => (
+            <a href={`${base}/posts/${rp.slug}`} class="card p-5 hover:border-brand-400">
+              <p class="font-semibold">{rp.data.title}</p>
+              <p class="text-xs mt-1" style="color: rgb(var(--muted));">{(rp.data.tags || []).join(' · ')}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
 
     <!-- 评论 -->
     {!password && <Comments />}

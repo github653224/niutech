@@ -116,6 +116,10 @@
 .prose-custom pre:hover .code-block-tools {
   opacity: 1;
 }
+/* 触屏设备没有 hover：始终显示复制按钮，保证移动端可一键复制 */
+@media (hover: none) {
+  .prose-custom pre .code-block-tools { opacity: 1; }
+}
 .prose-custom pre .code-lang {
   font-size: 11px;
   font-family: var(--font-mono, monospace);
