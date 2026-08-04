@@ -5,6 +5,7 @@ pubDate: 2026-06-10
 tags:
   - "AI产品工程化"
 category: "公众号文章"
+pinned: true
 draft: false
 ---
 
