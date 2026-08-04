@@ -4,6 +4,7 @@ description: "分享一个我正在做的 AI 自动化测试平台，它围绕 P
 pubDate: 2026-06-25
 tags:
   - "AI测试"
+category: "公众号文章"
 draft: false
 ---
 
