@@ -6,7 +6,6 @@ tags:
   - "微信"
   - "电脑技术"
 category: "公众号文章"
-pinned: true
 draft: false
 ---
 
