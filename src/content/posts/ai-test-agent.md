@@ -5,6 +5,7 @@ pubDate: 2026-06-25
 tags:
   - "AI测试"
 category: "公众号文章"
+pinned: true
 draft: false
 ---
 
