@@ -1,0 +1,130 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { AUTHOR } from '../consts';
+
+interface Props {
+  frontmatter: {
+    title: string;
+    name: string;
+    role: string;
+    description: string;
+    updated: string;
+  };
+}
+
+const { title, name, role, description, updated } = Astro.props.frontmatter;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<BaseLayout title={title} description={description}>
+  <article class="resume container-prose">
+    <a class="back link-brand" href={`${base}/about/`}>← 关于</a>
+
+    <header class="resume-header">
+      <div>
+        <h1>{name}</h1>
+        <p class="role">{role}</p>
+      </div>
+      <p class="updated">更新于 <time datetime={updated}>{updated}</time></p>
+      <p class="summary">{description}</p>
+      <div class="resume-actions">
+        <a class="resume-button" href={`${base}/about/#contact`}>联系我获取完整版</a>
+        <a class="text-link link-brand" href={AUTHOR.social.github} target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+    </header>
+
+    <div class="resume-content prose-custom">
+      <slot />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .resume {
+    padding-block: clamp(2rem, 6vw, 4rem) 5rem;
+  }
+  .back {
+    display: inline-flex;
+    font-size: 0.875rem;
+    margin-bottom: 1rem;
+  }
+  .resume-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1.25rem;
+    align-items: start;
+    border: 1px solid rgb(var(--border));
+    border-radius: 1rem;
+    background-color: rgb(var(--card));
+    background-image: radial-gradient(ellipse at top right, rgb(var(--brand) / 0.09), transparent 65%);
+    padding: clamp(1.25rem, 5vw, 2.5rem);
+  }
+  h1 {
+    color: rgb(var(--fg));
+    font-size: clamp(2.125rem, 6vw, 3.125rem);
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 1.2;
+  }
+  .role {
+    margin-top: 0.5rem;
+    color: rgb(var(--brand));
+    font-size: 1.0625rem;
+    font-weight: 700;
+  }
+  .updated {
+    color: rgb(var(--muted));
+    font-size: 0.8125rem;
+    padding-top: 0.35rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .summary, .resume-actions {
+    grid-column: 1 / -1;
+  }
+  .summary {
+    max-width: 38rem;
+    line-height: 1.85;
+  }
+  .resume-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .resume-button {
+    background-color: #1b5cf5;
+    border-radius: 0.625rem;
+    color: white;
+    padding: 0.6rem 1rem;
+    font-weight: 600;
+    font-size: 0.875rem;
+  }
+  .resume-button:hover { background-color: #184cc9; }
+  .resume-button:focus-visible, .text-link:focus-visible, .back:focus-visible {
+    outline: 2px solid rgb(var(--brand));
+    outline-offset: 3px;
+  }
+  .text-link { font-size: 0.875rem; font-weight: 600; }
+  .resume-content :global(h2) {
+    border-bottom: 1px solid rgb(var(--border));
+    padding-bottom: 0.625rem;
+    margin-top: 2.625rem;
+    margin-bottom: 1.25rem;
+  }
+  .resume-content :global(h3) {
+    margin-top: 1.5rem;
+    margin-bottom: 0.25rem;
+    font-size: 1.0625rem;
+  }
+  .resume-content :global(p) { margin-block: 0.4rem 0.75rem; }
+  .resume-content :global(p > em:only-child) {
+    color: rgb(var(--muted));
+    font-size: 0.875rem;
+    font-style: normal;
+  }
+  @media (max-width: 440px) {
+    .resume-header { grid-template-columns: minmax(0, 1fr); gap: 0.8rem; }
+    .updated { padding-top: 0; }
+  }
+</style>

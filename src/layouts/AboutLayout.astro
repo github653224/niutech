@@ -1,0 +1,82 @@
+---
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  frontmatter: {
+    title: string;
+    name: string;
+    role: string;
+    description: string;
+    email?: string;
+    github?: string;
+  };
+}
+const { title, name, role, description, email, github } = Astro.props.frontmatter;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<BaseLayout title={title} description={description}>
+  <section class="container-prose py-12">
+    <div class="flex items-start gap-5 mb-10">
+      <div class="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 text-white text-4xl font-bold shadow-lg shadow-brand-500/30">
+        牛
+      </div>
+      <div>
+        <h1 class="text-3xl font-extrabold tracking-tight">{name}</h1>
+        <p class="mt-1 text-lg" style="color: rgb(var(--muted));">{role}</p>
+        <a href={`${base}/resume/`} class="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
+          查看简历 <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="prose-custom">
+      <slot />
+
+      <h2 id="contact">联系方式</h2>
+      {(github || email) && (
+        <ul>
+          {github && <li><a href={github} target="_blank" rel="noopener">GitHub</a></li>}
+          {email && <li><a href={`mailto:${email}`}>发送邮件</a></li>}
+        </ul>
+      )}
+
+      <!-- 二维码 -->
+      <div class="about-qr-section">
+        <div class="about-qr-card">
+          <img src={`${base}/media/images/wechat-qrcode.jpg`} alt="微信公众号" loading="lazy" />
+          <span>微信公众号</span>
+        </div>
+        <div class="about-qr-card">
+          <img src={`${base}/media/images/video-qrcode.jpg`} alt="视频号" loading="lazy" />
+          <span>视频号</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .about-qr-section {
+    display: flex;
+    gap: 32px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+  }
+  .about-qr-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .about-qr-card img {
+    width: 160px;
+    height: auto;
+    border-radius: 10px;
+    border: 1px solid rgb(var(--border));
+  }
+  .about-qr-card span {
+    font-size: 14px;
+    color: rgb(var(--muted));
+  }
+</style>
