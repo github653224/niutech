@@ -1,0 +1,114 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  posts: CollectionEntry<'posts'>[];
+  currentTags?: string[];
+}
+
+const { posts, currentTags = [] } = Astro.props;
+const tagCounts = new Map<string, number>();
+for (const post of posts) {
+  for (const tag of post.data.tags || []) {
+    tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
+  }
+}
+const tags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+{tags.length > 0 && (
+  <aside class="post-tags-aside" aria-label="全部标签">
+    <p class="post-tags-title">标签</p>
+    <div class="post-tags-list">
+      {tags.map(([tag, count]) => (
+        <a href={`${base}/tags/${tag}`} class={`post-tags-link ${currentTags.includes(tag) ? 'active' : ''}`}>
+          <span class="post-tags-hash">#</span>
+          <span class="post-tags-name">{tag}</span>
+          <span class="post-tags-count">{count}</span>
+        </a>
+      ))}
+    </div>
+  </aside>
+)}
+
+<style is:global>
+  .post-tags-aside {
+    position: fixed;
+    right: calc(50% - 42rem);
+    top: 8rem;
+    width: 12rem;
+    max-height: calc(100vh - 12rem);
+    overflow-y: auto;
+    display: none;
+  }
+  @media (min-width: 1280px) {
+    .post-tags-aside { display: block; }
+  }
+  .post-tags-title {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgb(var(--muted));
+    margin-bottom: 12px;
+    padding-left: 12px;
+  }
+  .post-tags-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border-left: 2px solid rgb(var(--border));
+    padding-left: 0;
+  }
+  .post-tags-link {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 12px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: rgb(var(--muted));
+    text-decoration: none;
+    border-left: 2px solid transparent;
+    margin-left: -2px;
+    transition: all 0.15s;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .post-tags-link:hover,
+  .post-tags-link.active {
+    color: rgb(var(--brand));
+    border-left-color: rgb(var(--brand));
+    background: rgba(var(--brand-raw), 0.06);
+  }
+  .post-tags-link.active { font-weight: 600; }
+  .post-tags-link.active .post-tags-hash,
+  .post-tags-link:hover .post-tags-hash { color: rgb(var(--brand)); }
+  .post-tags-count {
+    margin-left: auto;
+    font-size: 11px;
+    color: rgb(var(--border));
+    background: rgb(var(--muted) / 0.08);
+    padding: 0 6px;
+    border-radius: 8px;
+    flex-shrink: 0;
+  }
+  .post-tags-link:hover .post-tags-count {
+    color: rgb(var(--brand));
+    background: rgba(var(--brand-raw), 0.1);
+  }
+  .post-tags-link.active .post-tags-count {
+    color: rgb(var(--brand));
+    background: rgba(var(--brand-raw), 0.12);
+  }
+  .post-tags-hash {
+    color: rgb(var(--border));
+    font-weight: 400;
+  }
+  .post-tags-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+</style>
