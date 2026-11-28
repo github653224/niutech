@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
+import { getSeriesChapters } from '../../utils/series';
 
 export async function getStaticPaths() {
   const allPosts = await getCollection('posts', ({ data }) => !data.draft && data.series);
@@ -9,52 +10,28 @@ export async function getStaticPaths() {
   allPosts.forEach((p) => seriesNames.add(p.data.series!));
 
   return [...seriesNames].map((name) => {
-    const posts = allPosts
-      .filter((p) => p.data.series === name)
-      .sort((a, b) => {
-        const oa = a.data.seriesOrder ?? 999;
-        const ob = b.data.seriesOrder ?? 999;
-        return oa - ob;
-      });
-    // 从系列文章中找一个有 seriesTotal 或 seriesOutline 的，用来渲染待更新占位
-    const meta = posts.find((p) => p.data.seriesTotal || (p.data.seriesOutline && p.data.seriesOutline.length));
+    const chapters = getSeriesChapters(allPosts.filter((post) => post.data.series === name));
+    const meta = chapters.map(({ post }) => post).find((post) => post.data.seriesTotal || post.data.seriesOutline.length);
     const seriesTotal = meta?.data.seriesTotal;
     const seriesOutline = meta?.data.seriesOutline || [];
     return {
       params: { name },
-      props: { name, posts, seriesTotal, seriesOutline },
+      props: { name, chapters, seriesTotal, seriesOutline },
     };
   });
 }
 
-const { name, posts, seriesTotal, seriesOutline } = Astro.props;
+const { name, chapters, seriesTotal, seriesOutline } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-
-// 构建完整的渲染列表：已发布的 + 待更新的占位
-// total 优先用 seriesTotal，否则用已发布数量
-const totalCount = seriesTotal ?? posts.length;
-const publishedOrders = new Set(posts.map((p) => p.data.seriesOrder ?? 0));
-
-interface RenderItem {
-  order: number;
-  published: boolean;
-  post?: typeof posts[0];
-  outlineTitle?: string;
-}
-
-const renderItems: RenderItem[] = [];
-for (let i = 1; i <= totalCount; i++) {
-  const post = posts.find((p) => (p.data.seriesOrder ?? 0) === i);
-  if (post) {
-    renderItems.push({ order: i, published: true, post });
-  } else {
-    // 未发布：从大纲取标题
-    const outlineTitle = seriesOutline[i - 1];
-    renderItems.push({ order: i, published: false, outlineTitle });
-  }
-}
-
-const publishedCount = posts.length;
+const byOrder = new Map<number, (typeof chapters)[number]['post']>(chapters.map(({ order, post }) => [order, post]));
+const totalCount = Math.max(seriesTotal ?? 0, seriesOutline.length, ...byOrder.keys());
+const publishedCount = chapters.length;
+const placeholderCount = Math.min(totalCount, Math.max(100, seriesOutline.length));
+const visibleOrders = new Set([...Array.from({ length: placeholderCount }, (_, i) => i + 1), ...byOrder.keys()]);
+const renderItems = [...visibleOrders].sort((a, b) => a - b).map((order) => {
+  const post = byOrder.get(order);
+  return { order, post, published: Boolean(post), outlineTitle: seriesOutline[order - 1] };
+});
 const progressPercent = totalCount > 0 ? Math.round((publishedCount / totalCount) * 100) : 100;
 ---
 

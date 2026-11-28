@@ -34,7 +34,7 @@ npm run dev
 
 ```bash
 cp publisher/.env.example publisher/.env
-# 编辑 publisher/.env，修改 PUBLISHER_PASSWORD
+# 编辑 publisher/.env，设置至少 12 位的 PUBLISHER_PASSWORD
 ```
 
 ### 2. 启动发布台
@@ -47,12 +47,13 @@ npm run publisher
 ### 3. 写文章并发布
 
 - 左侧点「+ 新建文章」
-- 填写标题、描述、标签、日期
-- 右侧 Markdown 编辑器写正文（左侧编辑、右侧实时预览）
-- 点「发布到 GitHub」→ 自动写入 `.md` 文件 + commit + push
-- GitHub Actions 自动构建并部署到 GitHub Pages
+- 填写标题和正文，按需打开「文章设置」填写分类、标签和系列信息。
+- 编辑器支持编辑、分栏和预览。未发布的编辑会保存在当前浏览器。
+- 点「发布到 GitHub」后，发布台只提交本次改动涉及的文章或媒体文件。推送失败时，可在内容库底部点「重试推送」。
+- 推送成功后，由 GitHub Actions 同步并部署到 GitHub Pages。
 
-> 发布前需确保仓库已配置 remote 并能 push（见下文部署配置）。
+> 发布台仅监听本机。自动推送要求博客主分支关联远端主分支，并且待推送的都是发布台生成的提交。
+> 公开仓库会同步文章 Markdown。草稿请留在编辑器，页面访问提示的密码与正文也会随 Markdown 公开。
 
 ## 部署到 GitHub Pages
 
